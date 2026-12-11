@@ -1,5 +1,6 @@
  
-  import { useState } from 'react';
+  
+// Test modificationimport { useState } from 'react';
 import { View, Text, TextInput, Pressable, FlatList, Alert, StyleSheet} from 'react-native';
 
 /* Les types */
@@ -319,4 +320,3 @@ const styles = StyleSheet.create({
   texteBlanc: {color: "white",fontWeight: "bold"}
 
 });
-// Test modification
