@@ -1,6 +1,4 @@
- 
-  
-// Test modificationimport { useState } from 'react';
+import { useState } from 'react';
 import { View, Text, TextInput, Pressable, FlatList, Alert, StyleSheet} from 'react-native';
 
 /* Les types */
