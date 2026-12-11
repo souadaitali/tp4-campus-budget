@@ -1,6 +1,5 @@
  
-   
-import { useState } from 'react';
+  import { useState } from 'react';
 import { View, Text, TextInput, Pressable, FlatList, Alert, StyleSheet} from 'react-native';
 
 /* Les types */
@@ -24,39 +23,35 @@ export default function App() {
   ]);
 
   /* Mode modification */
-   const [idModification, setIdModification] = useState(0);
+  const [idModification, setIdModification] = useState<number | null>(null);
+
   /* Filtre */
   const [filtre, setFiltre] = useState("toutes");
+
   /* Statistiques : toujours calculées sur toutes les dépenses */
   const nombreDepenses = depenses.length;
 
-  const montantTotal = depenses.reduce(
-    (somme, d) => somme + d.montant, 0
-  );
+  const Total = depenses.reduce(
+    (somme, d) => somme + d.montant, 0);
 
-  const montantValide = depenses
-    .filter(d => d.validee)
-    .reduce((somme, d) => somme + d.montant, 0);
+  const montantV = depenses
+    .filter(d => d.validee).reduce((somme, d) => somme + d.montant, 0);
 
   const montantEnAttente = depenses
-    .filter(d => !d.validee)
-    .reduce((somme, d) => somme + d.montant, 0);
+    .filter(d => !d.validee).reduce((somme, d) => somme + d.montant, 0);
 
   const budgetDepart = 200;
-  const budgetRestant = budgetDepart - montantTotal;
+  const budgetRestant = budgetDepart - Total;
 
   /* Dépenses visibles selon le filtre */
-  const depensesAffichees =
-    filtre === "toutes"
-      ? depenses
-      : depenses.filter(d => !d.validee);
+  const depensesAffichees = filtre === "toutes" ? depenses : depenses.filter(d => !d.validee);
 
   /* Réinitialiser le formulaire */
   const annulerModification = () => {
     setlibelle("");
     setMontant("");
     setCategorie("cours");
-    setIdModification(0);
+    setIdModification(null);
   };
 
   /* Ajouter ou modifier une dépense */
@@ -100,12 +95,7 @@ export default function App() {
       setDepenses(anciennes =>
         anciennes.map(d =>
           d.id === idModification
-            ? {
-                ...d,
-                libelle: libelleV,
-                montant: montantNombre,
-                categorie: categorie
-              }
+            ? {...d, libelle: libelleV, montant: montantNombre, categorie: categorie}
             : d
         )
       );
@@ -133,18 +123,14 @@ export default function App() {
   const changerStatut = (id: number) => {
     setDepenses(anciennes =>
       anciennes.map(d =>
-        d.id === id
-          ? { ...d, validee: !d.validee }
-          : d
+        d.id === id ? {...d, validee: !d.validee} : d
       )
     );
   };
 
   /* Supprimer une dépense */
-  const supprimerDepense = (id: number) => {
-    setDepenses(anciennes =>
-      anciennes.filter(d => d.id !== id)
-    );
+  const supprimerD = (id: number) => {
+    setDepenses(anciennes => anciennes.filter(d => d.id !== id));
 
     if (idModification === id) {
       annulerModification();
@@ -152,7 +138,7 @@ export default function App() {
   };
 
   /* Préparer la modification */
-  const modifierDepense = (depense: Depenses) => {
+  const modifierD = (depense: Depenses) => {
     setlibelle(depense.libelle);
     setMontant(String(depense.montant));
     setCategorie(depense.categorie);
@@ -164,12 +150,9 @@ export default function App() {
     <View style={styles.page}>
 
       <Text style={styles.titre}>CampusBudget</Text>
-
-      <Text style={styles.sousTitre}>Statistiques</Text>
-
       <Text>Nombre de dépenses : {nombreDepenses}</Text>
-      <Text>Montant total : {montantTotal} MAD</Text>
-      <Text>Montant validé : {montantValide} MAD</Text>
+      <Text>Montant total : {Total} MAD</Text>
+      <Text>Montant validé : {montantV} MAD</Text>
       <Text>Montant en attente : {montantEnAttente} MAD</Text>
 
       {budgetRestant >= 0 ? (
@@ -182,15 +165,6 @@ export default function App() {
         </Text>
       )}
 
-      <Text style={styles.sousTitre}>Formulaire</Text>
-
-      <TextInput
-        placeholder="Libellé"
-        value={libelle}
-        onChangeText={setlibelle}
-        style={styles.input}
-      />
-
       <TextInput
         placeholder="Montant"
         value={montant}
@@ -199,19 +173,26 @@ export default function App() {
         style={styles.input}
       />
 
+      <TextInput
+        placeholder="libelle"
+        value={libelle}
+        onChangeText={setlibelle}
+        style={styles.input}
+      />
+
       <Text>Catégorie :</Text>
 
       <View style={styles.ligne}>
-        {(["cours", "transport", "vie"] as categorie[]).map(cat => (
+        {(["cours", "transport", "vie"] as categorie[]).map(oneByone => (
           <Pressable
-            key={cat}
-            onPress={() => setCategorie(cat)}
+            key={oneByone}
+            onPress={() => setCategorie(oneByone)}
             style={[
               styles.boutonCategorie,
-              categorie === cat && styles.selection
+              categorie === oneByone && styles.selection
             ]}
           >
-            <Text>{cat}</Text>
+            <Text>{oneByone}</Text>
           </Pressable>
         ))}
       </View>
@@ -234,15 +215,12 @@ export default function App() {
         </Pressable>
       )}
 
-      <Text style={styles.sousTitre}>Liste des dépenses</Text>
-
       {/* Les deux boutons de filtre */}
       <View style={styles.ligne}>
 
         <Pressable
           style={[
-            styles.boutonCategorie,
-            filtre === "toutes" && styles.selection
+            styles.boutonCategorie, filtre === "toutes" && styles.selection
           ]}
           onPress={() => setFiltre("toutes")}
         >
@@ -264,30 +242,18 @@ export default function App() {
       <FlatList
         data={depensesAffichees}
         keyExtractor={item => item.id.toString()}
-
-        ListEmptyComponent={
-          <Text style={styles.vide}>
-            Aucune dépense disponible.
-          </Text>
-        }
-
+        ListEmptyComponent={<Text style={styles.vide}>Aucune dépense disponible.</Text>}
         renderItem={({ item }) => (
           <View style={styles.carte}>
-
             <Text style={styles.nom}>{item.libelle}</Text>
-
             <Text>Montant : {item.montant} MAD</Text>
             <Text>Catégorie : {item.categorie}</Text>
-
-            <Text>
-              Statut : {item.validee ? "Validée" : "En attente"}
-            </Text>
+            <Text>Statut : {item.validee ? "Validée" : "En attente"}</Text>
 
             {/* Bouton validation */}
             <Pressable
               style={styles.valider}
-              onPress={() => changerStatut(item.id)}
-            >
+              onPress={() => changerStatut(item.id)}>
               <Text style={styles.texteBlanc}>
                 {item.validee ? "Remettre en attente" : "Valider"}
               </Text>
@@ -296,7 +262,7 @@ export default function App() {
             {/* Bouton modification */}
             <Pressable
               style={styles.modifier}
-              onPress={() => modifierDepense(item)}
+              onPress={() => modifierD(item)}
             >
               <Text style={styles.texteBlanc}>Modifier</Text>
             </Pressable>
@@ -304,7 +270,7 @@ export default function App() {
             {/* Bouton suppression */}
             <Pressable
               style={styles.supprimer}
-              onPress={() => supprimerDepense(item.id)}
+              onPress={() => supprimerD(item.id)}
             >
               <Text style={styles.texteBlanc}>Supprimer</Text>
             </Pressable>
@@ -319,124 +285,37 @@ export default function App() {
 
 const styles = StyleSheet.create({
 
-  page: {
-    flex: 1,
-    padding: 20,
-    paddingTop: 50,
-    backgroundColor: "#F5F5F5"
-  },
+  page: {flex: 1,padding: 20,paddingTop: 50,backgroundColor: "#F5F5F5" },
+  titre: { fontSize: 24,fontWeight: "bold",marginBottom: 15},
 
-  titre: {
-    fontSize: 24,
-    fontWeight: "bold",
-    marginBottom: 15
-  },
+  input: {borderWidth: 1, borderColor: "#CCC",padding: 10,marginVertical: 8,borderRadius: 8, backgroundColor: "white" },
 
-  sousTitre: {
-    fontSize: 19,
-    fontWeight: "bold",
-    marginTop: 15,
-    marginBottom: 10
-  },
+  ligne: {flexDirection: "row",justifyContent: "space-around",marginVertical: 8},
 
-  input: {
-    borderWidth: 1,
-    borderColor: "#CCC",
-    padding: 10,
-    marginVertical: 8,
-    borderRadius: 8,
-    backgroundColor: "white"
-  },
+  boutonCategorie: {backgroundColor: "#DDD",padding: 10,borderRadius: 8},
 
-  ligne: {
-    flexDirection: "row",
-    justifyContent: "space-around",
-    marginVertical: 8
-  },
+  selection: {backgroundColor: "#93C5FD"},
 
-  boutonCategorie: {
-    backgroundColor: "#DDD",
-    padding: 10,
-    borderRadius: 8
-  },
+  ajouter: {backgroundColor: "#2563EB",padding: 12,alignItems: "center",borderRadius: 8,marginTop: 8},
 
-  selection: {
-    backgroundColor: "#93C5FD"
-  },
+  annuler: {backgroundColor: "#DDD",padding: 10,alignItems: "center",marginTop: 5,borderRadius: 8 },
 
-  ajouter: {
-    backgroundColor: "#2563EB",
-    padding: 12,
-    alignItems: "center",
-    borderRadius: 8,
-    marginTop: 8
-  },
+  valider: {backgroundColor: "#16A34A",padding: 10,borderRadius: 8,marginTop: 8,alignItems: "center"},
 
-  annuler: {
-    backgroundColor: "#DDD",
-    padding: 10,
-    alignItems: "center",
-    marginTop: 5,
-    borderRadius: 8
-  },
+  modifier: {backgroundColor: "#2563EB",padding: 10,borderRadius: 8, marginTop: 8,alignItems: "center"},
 
-  valider: {
-    backgroundColor: "#16A34A",
-    padding: 10,
-    borderRadius: 8,
-    marginTop: 8,
-    alignItems: "center"
-  },
+  supprimer: {backgroundColor: "#DC2626",padding: 10,borderRadius: 8,marginTop: 8, alignItems: "center"},
 
-  modifier: {
-    backgroundColor: "#2563EB",
-    padding: 10,
-    borderRadius: 8,
-    marginTop: 8,
-    alignItems: "center"
-  },
+  carte: {backgroundColor: "white",padding: 15,marginVertical: 8, borderRadius: 10,elevation: 2},
 
-  supprimer: {
-    backgroundColor: "#DC2626",
-    padding: 10,
-    borderRadius: 8,
-    marginTop: 8,
-    alignItems: "center"
-  },
+  nom: {fontSize: 18,fontWeight: "bold"},
 
-  carte: {
-    backgroundColor: "white",
-    padding: 15,
-    marginVertical: 8,
-    borderRadius: 10,
-    elevation: 2
-  },
+  vert: {color: "green",fontWeight: "bold",marginTop: 8},
 
-  nom: {
-    fontSize: 18,
-    fontWeight: "bold"
-  },
+  rouge: {color: "red",fontWeight: "bold",marginTop: 8},
 
-  vert: {
-    color: "green",
-    fontWeight: "bold",
-    marginTop: 8
-  },
+  vide: {textAlign: "center",marginTop: 20},
 
-  rouge: {
-    color: "red",
-    fontWeight: "bold",
-    marginTop: 8
-  },
-
-  vide: {
-    textAlign: "center",
-    marginTop: 20
-  },
-
-  texteBlanc: {
-    color: "white",
-    fontWeight: "bold"
-  }
+  texteBlanc: {color: "white",fontWeight: "bold"}
 
 });
